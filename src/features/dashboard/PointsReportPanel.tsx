@@ -14,10 +14,17 @@ export type PointsReportPanelProps = {
   selectedNameKeys: string[];
   selectedCategoryLabels: string[];
   categoryCatalog: ConsolidatedCategoryOption[];
+  fromDate: string;
+  toDate: string;
   onSelectTotal: () => void;
   onApplyCategoryFilter: (nameKeys: string[]) => void;
   onRemoveCategoryFilter: (nameKey: string) => void;
+  onFromDateChange: (value: string) => void;
+  onToDateChange: (value: string) => void;
 };
+
+const dateInputClassName =
+  'rounded-full border border-brand-purple/40 bg-white px-3 py-1.5 text-sm font-medium text-brand-purple focus:outline-none focus:ring-2 focus:ring-brand-purple/30';
 
 export default function PointsReportPanel({
   rows,
@@ -27,9 +34,13 @@ export default function PointsReportPanel({
   selectedNameKeys,
   selectedCategoryLabels,
   categoryCatalog,
+  fromDate,
+  toDate,
   onSelectTotal,
   onApplyCategoryFilter,
   onRemoveCategoryFilter,
+  onFromDateChange,
+  onToDateChange,
 }: PointsReportPanelProps) {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
@@ -46,6 +57,14 @@ export default function PointsReportPanel({
     }
     return map;
   }, [categoryCatalog]);
+
+  const dateRangeHint = useMemo(() => {
+    if (!isFiltered) return null;
+    if (!fromDate && !toDate) return null;
+    if (fromDate && toDate) return `Showing awards from ${fromDate} to ${toDate}.`;
+    if (fromDate) return `Showing awards from ${fromDate} onward.`;
+    return `Showing awards through ${toDate}.`;
+  }, [isFiltered, fromDate, toDate]);
 
   return (
     <div className="h-full min-h-0 w-full flex flex-col bg-brand-cream rounded-lg overflow-hidden">
@@ -80,6 +99,26 @@ export default function PointsReportPanel({
             Filter categories
           </button>
 
+          <label className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-purple">
+            <span>From</span>
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(e) => onFromDateChange(e.target.value)}
+              className={dateInputClassName}
+            />
+          </label>
+
+          <label className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-purple">
+            <span>To</span>
+            <input
+              type="date"
+              value={toDate}
+              onChange={(e) => onToDateChange(e.target.value)}
+              className={dateInputClassName}
+            />
+          </label>
+
           {selectedCategoryLabels.map((label) => {
             const nameKey = nameKeyByLabel.get(label);
             if (!nameKey) return null;
@@ -103,6 +142,7 @@ export default function PointsReportPanel({
         {isFiltered ? (
           <p className="mt-2 text-xs text-gray-500">
             Custom points are included in Total only.
+            {dateRangeHint ? ` ${dateRangeHint}` : null}
           </p>
         ) : null}
       </div>

@@ -952,7 +952,7 @@ WF-45, WF-46
 
 ### WF-63: Open points report
 
-**Goal:** View a class roster table with student numbers, names, gender, and points (total or filtered by category).  
+**Goal:** View a class roster table with student numbers, names, gender, and points (total or filtered by category and optional date range).  
 **Preconditions:** Inside class (grid or seating).  
 **Entry points:** Right rail **Points report** (above Teacher's view).
 
@@ -962,11 +962,13 @@ WF-45, WF-46
 2. Canvas shows the points report table (replaces grid or seating canvas).
 3. Default **Total** column shows each student's overall points.
 4. Optional: click **Filter categories**, select one or more categories, **Apply** — Points column shows net totals (positive and negative skills with the same name are consolidated).
-5. Toggle the same rail button to close and return to grid or seating.
+5. Optional (with categories selected): set **From** and/or **To** dates — Points column sums matching `point_events` in that inclusive local date range. Dates are ignored in **Total** mode.
+6. Toggle the same rail button to close and return to grid or seating.
 
 #### Outcome
 
 - Read-only roster report; custom point awards appear in Total only, not in named category filters.
+- From/To require a category filter; empty From or To means no bound on that side.
 
 #### Related
 

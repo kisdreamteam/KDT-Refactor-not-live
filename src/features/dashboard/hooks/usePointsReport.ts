@@ -6,6 +6,8 @@ import { listPointCategoriesByClassIds } from '@/features/dashboard/lib/api/poin
 import {
   buildConsolidatedCategoryCatalog,
   listStudentCategoryPointTotals,
+  localDateToEndOfDayIso,
+  localDateToStartOfDayIso,
   resolveCategoryIdsForNameKeys,
   type ConsolidatedCategoryOption,
 } from '@/features/dashboard/lib/api/pointsReport';
@@ -35,6 +37,8 @@ export function usePointsReport(classId: string | undefined) {
 
   const [isPointsReportOpen, setIsPointsReportOpen] = useState(false);
   const [selectedNameKeys, setSelectedNameKeys] = useState<string[]>([]);
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const [categoryCatalog, setCategoryCatalog] = useState<ConsolidatedCategoryOption[]>([]);
   const [filteredPointsByStudentId, setFilteredPointsByStudentId] = useState<Map<string, number>>(
     new Map()
@@ -62,6 +66,13 @@ export function usePointsReport(classId: string | undefined) {
       return;
     }
 
+    if (fromDate && toDate && fromDate > toDate) {
+      setError('From date must be on or before To date.');
+      setFilteredPointsByStudentId(new Map());
+      setIsLoading(false);
+      return;
+    }
+
     const studentIds = students.map((s) => s.id);
     if (studentIds.length === 0) {
       setFilteredPointsByStudentId(new Map());
@@ -77,7 +88,12 @@ export function usePointsReport(classId: string | undefined) {
     try {
       setIsLoading(true);
       setError(null);
-      const totals = await listStudentCategoryPointTotals({ studentIds, categoryIds });
+      const totals = await listStudentCategoryPointTotals({
+        studentIds,
+        categoryIds,
+        fromIso: fromDate ? localDateToStartOfDayIso(fromDate) : null,
+        toIso: toDate ? localDateToEndOfDayIso(toDate) : null,
+      });
       setFilteredPointsByStudentId(totals);
     } catch (err) {
       console.error('Unexpected error fetching filtered point totals:', err);
@@ -86,7 +102,7 @@ export function usePointsReport(classId: string | undefined) {
     } finally {
       setIsLoading(false);
     }
-  }, [classId, categoryCatalog, selectedNameKeys, students]);
+  }, [classId, categoryCatalog, selectedNameKeys, students, fromDate, toDate]);
 
   useEffect(() => {
     if (!isPointsReportOpen) return;
@@ -94,7 +110,11 @@ export function usePointsReport(classId: string | undefined) {
   }, [isPointsReportOpen, fetchCategoryCatalog]);
 
   useEffect(() => {
-    if (!isPointsReportOpen) return;
+    if (!isPointsReportOpen) {
+      setFromDate('');
+      setToDate('');
+      return;
+    }
     if (!isFiltered) {
       setFilteredPointsByStudentId(new Map());
       setIsLoading(false);
@@ -125,6 +145,8 @@ export function usePointsReport(classId: string | undefined) {
 
   const selectTotalMode = useCallback(() => {
     setSelectedNameKeys([]);
+    setFromDate('');
+    setToDate('');
     setError(null);
   }, []);
 
@@ -137,10 +159,22 @@ export function usePointsReport(classId: string | undefined) {
     setSelectedNameKeys((prev) => prev.filter((key) => key !== nameKey));
   }, []);
 
+  const onFromDateChange = useCallback((value: string) => {
+    setFromDate(value);
+    setError(null);
+  }, []);
+
+  const onToDateChange = useCallback((value: string) => {
+    setToDate(value);
+    setError(null);
+  }, []);
+
   return {
     isPointsReportOpen,
     setIsPointsReportOpen,
     selectedNameKeys,
+    fromDate,
+    toDate,
     categoryCatalog,
     isFiltered,
     isLoading,
@@ -150,5 +184,7 @@ export function usePointsReport(classId: string | undefined) {
     selectTotalMode,
     applyCategoryFilter,
     removeCategoryFilter,
+    onFromDateChange,
+    onToDateChange,
   };
 }

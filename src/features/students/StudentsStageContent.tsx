@@ -122,6 +122,8 @@ export default function StudentsStageContent({
     isPointsReportOpen,
     setIsPointsReportOpen,
     selectedNameKeys,
+    fromDate,
+    toDate,
     categoryCatalog,
     isFiltered,
     isLoading: isPointsReportLoading,
@@ -131,6 +133,8 @@ export default function StudentsStageContent({
     selectTotalMode,
     applyCategoryFilter,
     removeCategoryFilter,
+    onFromDateChange,
+    onToDateChange,
   } = usePointsReport(classId);
 
   const pointsReportPanelProps = useMemo(
@@ -142,9 +146,13 @@ export default function StudentsStageContent({
       selectedNameKeys,
       selectedCategoryLabels,
       categoryCatalog,
+      fromDate,
+      toDate,
       onSelectTotal: selectTotalMode,
       onApplyCategoryFilter: applyCategoryFilter,
       onRemoveCategoryFilter: removeCategoryFilter,
+      onFromDateChange,
+      onToDateChange,
     }),
     [
       reportRows,
@@ -154,9 +162,13 @@ export default function StudentsStageContent({
       selectedNameKeys,
       selectedCategoryLabels,
       categoryCatalog,
+      fromDate,
+      toDate,
       selectTotalMode,
       applyCategoryFilter,
       removeCategoryFilter,
+      onFromDateChange,
+      onToDateChange,
     ]
   );
 

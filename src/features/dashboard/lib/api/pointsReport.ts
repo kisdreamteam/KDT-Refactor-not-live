@@ -52,11 +52,25 @@ export function resolveCategoryIdsForNameKeys(
   return Array.from(ids);
 }
 
+/** Local calendar `YYYY-MM-DD` → start of that day as ISO (inclusive From bound). */
+export function localDateToStartOfDayIso(dateYmd: string): string {
+  const [year, month, day] = dateYmd.split('-').map(Number);
+  return new Date(year, month - 1, day, 0, 0, 0, 0).toISOString();
+}
+
+/** Local calendar `YYYY-MM-DD` → end of that day as ISO (inclusive To bound). */
+export function localDateToEndOfDayIso(dateYmd: string): string {
+  const [year, month, day] = dateYmd.split('-').map(Number);
+  return new Date(year, month - 1, day, 23, 59, 59, 999).toISOString();
+}
+
 export async function listStudentCategoryPointTotals(params: {
   studentIds: string[];
   categoryIds: string[];
+  fromIso?: string | null;
+  toIso?: string | null;
 }): Promise<Map<string, number>> {
-  const { studentIds, categoryIds } = params;
+  const { studentIds, categoryIds, fromIso, toIso } = params;
   const totals = new Map<string, number>();
 
   if (studentIds.length === 0 || categoryIds.length === 0) {
@@ -64,11 +78,20 @@ export async function listStudentCategoryPointTotals(params: {
   }
 
   const supabase = createClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from('point_events')
     .select('student_id, points')
     .in('student_id', studentIds)
     .in('category_id', categoryIds);
+
+  if (fromIso) {
+    query = query.gte('created_at', fromIso);
+  }
+  if (toIso) {
+    query = query.lte('created_at', toIso);
+  }
+
+  const { data, error } = await query;
 
   if (error) throwApiError(error, 'listStudentCategoryPointTotals');
 
